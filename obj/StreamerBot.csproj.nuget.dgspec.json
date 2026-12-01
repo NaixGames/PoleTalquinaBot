@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\TwitchBotsWorkSpace\\StreamerBot.csproj": {}
+    "D:\\Github\\PoleTalquinaBot\\PoleTalquinaBot\\StreamerBot.csproj": {}
   },
   "projects": {
-    "D:\\TwitchBotsWorkSpace\\StreamerBot.csproj": {
+    "D:\\Github\\PoleTalquinaBot\\PoleTalquinaBot\\StreamerBot.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\TwitchBotsWorkSpace\\StreamerBot.csproj",
+        "projectUniqueName": "D:\\Github\\PoleTalquinaBot\\PoleTalquinaBot\\StreamerBot.csproj",
         "projectName": "StreamerBot",
-        "projectPath": "D:\\TwitchBotsWorkSpace\\StreamerBot.csproj",
+        "projectPath": "D:\\Github\\PoleTalquinaBot\\PoleTalquinaBot\\StreamerBot.csproj",
         "packagesPath": "C:\\Users\\ianle\\.nuget\\packages\\",
-        "outputPath": "D:\\TwitchBotsWorkSpace\\obj\\",
+        "outputPath": "D:\\Github\\PoleTalquinaBot\\PoleTalquinaBot\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -57,7 +57,7 @@
               "autoReferenced": true
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306\\RuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.308\\RuntimeIdentifierGraph.json"
         }
       }
     }

@@ -5,9 +5,10 @@ using System.Diagnostics;
 using System.IO;
 using System.Web;
 using System.Linq;
+using System.Dynamic;
 
 #if EXTERNAL_EDITOR
-public class UniqueClassName : CPHInlineBase
+public class PoleTalquina : CPHInlineBase
 #else
 public class CPHInline
 #endif
@@ -17,12 +18,20 @@ public class CPHInline
     Random rng = new Random();
     private int mMaxPoleTime = 7200; //7200 = 2 hours
     private int PoleTimeout = 0;
+    private int Pole2Timeout = 0;
+    private int Pole3Timeout = 0;
     private DateTime mStreamStartTime;
     private bool mDataLoaded = false;
     private Dictionary<string, int> mPoleValues;
-    private bool mPoleTaken = false;
-    private string mPoleUserTaker = "";
+    private bool mPole2Taken = false;
+    private string mPole2UserTaker = "";
+    private bool mPole3Taken = false;
+    private string mPole3UserTaker = "";
+    
     private List<Tuple<int, string>> mTopRank = new();
+    private List<Tuple<int, string>> mSubTopRank = new();
+    private List<Tuple<int, string>> mFailTopRank = new();
+
     public void Init()
     {
         InitData();
@@ -102,10 +111,75 @@ public class CPHInline
             }
         }
 
+        if (command == "!poletalquina2" || command == "!silvertalquino" || command == "!subpoletalquina")
+        {
+            if (!mPoleTaken)
+            {
+                result = "Aun no se han se han llevado ni la pole!";
+            }
+            else if (mPole2Taken)
+            {
+                result = mPole2UserTaker + " ya se llevo la subpole!";
+            }
+            else
+            {
+                if (((DateTime.Now - mStreamStartTime).TotalSeconds) > Pole2Timeout)
+                {
+                    mPole2Taken = true;
+                    mPole2UserTaker = user;
+                    result = mPole2UserTaker + " te has llevado la subpole!";
+                    GivePole(user, 1);
+                }
+                else
+                {
+                    result = user + " aun no es hora de subpole.";
+                }
+            }
+        }
+
+        if (command == "!poletalquina3" || command == "!bronzetalquino" || command == "!failtalquina")
+        {
+            if (!mPoleTaken)
+            {
+                result = "Aun no se han se han llevado ni la pole!";
+            }
+            else if (!mPole2Taken)
+            {
+                result = "Aun no se han se han llevado ni la subpole!";
+            }
+            else if (mPole2Taken)
+            {
+                result = mPole2UserTaker + " ya se llevo la fail!";
+            }
+            else
+            {
+                if (((DateTime.Now - mStreamStartTime).TotalSeconds) > Pole3Timeout)
+                {
+                    mPole3Taken = true;
+                    mPole3UserTaker = user;
+                    result = mPole3UserTaker + " te has llevado la fail!";
+                    GivePole(user, 2);
+                }
+                else
+                {
+                    result = user + " aun no es hora de fail.";
+                }
+            }
+        }
+
         if (command == "!poleranking")
         {
-            result = GiveTopRanking();
+            result = GiveTopRanking(mTopRank);
         }
+        if (command == "!subpoleranking")
+        {
+            result = GiveTopRanking(mSubTopRank);
+        }
+        if (command == "!failranking")
+        {
+            result = GiveTopRanking(mFailTopRank);
+        }
+
 
         if (command == "!resetpole")
         {
@@ -132,37 +206,62 @@ public class CPHInline
         return true;
     }
 
-    private void GivePole(string user)
+    private void GivePole(string user, int level = 0)
     {
-        if (mPoleValues.Keys.Contains(user))
+        switch (level)
         {
-            mPoleValues[user] += 1;
+            case 1:
+                DoPoleUpdate(user, mPole2Values, mTop2Rank);
+                return;
+            case 2:
+            |   DoPoleUpdate(user, mPole3Values, mTop3Rank);
+                return;
+            default:
+                DoPoleUpdate(user, mPoleValues, mTopRank);
+        }
+    }
+
+
+    private void DoPoleUpdate(string user, Dictionary<string, int> poleValues, List<Tuple<int, string>> rankDict)
+    {
+        if (poleValues.Keys.Contains(user))
+        {
+            poleValues[user] += 1;
         }
         else
         {
-            mPoleValues[user] = 1;
+            poleValues[user] = 1;
         }
 
-        UpdateTopRank(user);
+        UpdateTopRank(user, poleValues, rankDict);
         SaveData();
     }
+
 
     public void GenerateDefaultPole()
     {
         GeneratePole(0, mMaxPoleTime);
     }
 
+
     public void GeneratePole(int minTime, int maxTime)
     {
         PoleTimeout = rng.Next(minTime, maxTime);
+        Pole2Timeout = rng.Next(PoleTimeout, maxTime);
+        Pole3Timeout = rng.Next(Pole2Timeout, maxTime);
+
         mPoleTaken = false;
         mPoleUserTaker = "";
+        mPole2Taken = false;
+        mPole2UserTaker = "";
+        mPole3Taken = false;
+        mPole3UserTaker = "";
     }
 
-    public string GiveTopRanking()
+    public string GiveTopRanking(List<Tuple<int, string>> rankDict)
     {
         string result = "";
-        foreach (Tuple<int, string> data in mTopRank)
+        foreach (Tuple<int, string> data in rankDict)
         {
             if (result.Length > 0)
             {
@@ -178,37 +277,48 @@ public class CPHInline
     private void InitData()
     {
         string text = File.ReadAllText(mDataStorageFilePath);
-        mPoleValues = JsonConvert.DeserializeObject<Dictionary<string, int>>(text);
-        if (mPoleValues == null)
-        {
-            mPoleValues = new Dictionary<string, int>();
-        }
+        dynamic allPoleDict = JsonConvert.DeserializeObject(text);
+        mPoleValues = allPoleDict[0] as Dictionary<string, int>;
+        mPole2Values = allPoleDict[1] as Dictionary<string, int>;
+        mPole3Values = allPoleDict[2] as Dictionary<string, int>;
 
         text = File.ReadAllText(mRankingStorageFilePath);
-        mTopRank = JsonConvert.DeserializeObject<List<Tuple<int, string>>>(text);
+
+        dynamic allRanksDict = JsonConvert.DeserializeObject(text);
+        mTopRank = allRanksDict[0] as List<Tuple<int, string>>;
         if (mTopRank == null)
         {
             mTopRank = new List<Tuple<int, string>>();
+        }
+        mTop2Rank = allRanksDict[1] as List<Tuple<int, string>>;
+        if (mTop2Rank == null)
+        {
+            mTop2Rank = new List<Tuple<int, string>>();
+        }
+        mTop3Rank = allRanksDict[2] as List<Tuple<int, string>>;
+        if (mTop3Rank == null)
+        {
+            mTop3Rank = new List<Tuple<int, string>>();
         }
 
         mDataLoaded = true;
     }
 
-    private void UpdateTopRank(string changedUser)
+    private void UpdateTopRank(string changedUser, Dictionary<string, int> poleValues, List<Tuple<int, string>> rank)
     {
         //Check if the user is already on rank
-        for (int i = 0; i < mTopRank.Count; i++)
+        for (int i = 0; i < rank.Count; i++)
         {
-            if (mTopRank[i].Item2 == changedUser)
+            if (rank[i].Item2 == changedUser)
             {
                 //I hate the allocations this is doing
-                mTopRank[i] = new Tuple<int, string>(mPoleValues[changedUser], mTopRank[i].Item2);
-                if (i > 0 && mTopRank[i - 1].Item1 < mTopRank[i].Item1)
+                rank[i] = new Tuple<int, string>(poleValues[changedUser], rank[i].Item2);
+                if (i > 0 && rank[i - 1].Item1 < rank[i].Item1)
                 {
                     //Swamp them
-                    Tuple<int, string> buffer = mTopRank[i - 1];
-                    mTopRank[i - 1] = mTopRank[i];
-                    mTopRank[i] = buffer;
+                    Tuple<int, string> buffer = rank[i - 1];
+                    rank[i - 1] = rank[i];
+                    rank[i] = buffer;
                 }
 
                 return;
@@ -216,27 +326,30 @@ public class CPHInline
         }
 
         //If the rank is not full just add the person
-        if (mTopRank.Count < 5)
+        if (rank.Count < 5)
         {
-            Tuple<int, string> newRank = new Tuple<int, string>(mPoleValues[changedUser], changedUser);
-            mTopRank.Add(newRank);
+            Tuple<int, string> newRank = new Tuple<int, string>(poleValues[changedUser], changedUser);
+            rank.Add(newRank);
             return;
         }
 
         //If the rank is full, check if the person kicks the last one
-        if (mTopRank[4].Item1 < mPoleValues[changedUser])
+        if (rank[4].Item1 < poleValues[changedUser])
         {
-            Tuple<int, string> newRank = new Tuple<int, string>(mPoleValues[changedUser], changedUser);
-            mTopRank[4] = newRank;
+            Tuple<int, string> newRank = new Tuple<int, string>(poleValues[changedUser], changedUser);
+            rank[4] = newRank;
             return;
         }
     }
 
     private void SaveData()
     {
-        string json = JsonConvert.SerializeObject(mPoleValues, Formatting.Indented);
+        var poleValuesList = new[] {mPoleValues, mPole2Values, mPole3Values};
+        string json = JsonConvert.SerializeObject(poleValuesList, Formatting.Indented);
         File.WriteAllText(mDataStorageFilePath, json);
-        json = JsonConvert.SerializeObject(mTopRank, Formatting.Indented);
+        
+        var rankValuesList = new[] { mTopRank, mTop2Rank, mTop3Rank};
+        json = JsonConvert.SerializeObject(rankValuesList, Formatting.Indented);
         File.WriteAllText(mRankingStorageFilePath, json);
     }
 }

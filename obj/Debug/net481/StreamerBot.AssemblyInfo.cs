@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("StreamerBot")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4ee6cf2c64918a46d57fb58859d853f231204171")]
 [assembly: System.Reflection.AssemblyProductAttribute("StreamerBot")]
 [assembly: System.Reflection.AssemblyTitleAttribute("StreamerBot")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

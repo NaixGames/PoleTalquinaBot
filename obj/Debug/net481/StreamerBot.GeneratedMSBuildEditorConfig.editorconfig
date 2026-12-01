@@ -1,6 +1,6 @@
 is_global = true
 build_property.RootNamespace = StreamerBot
-build_property.ProjectDir = D:\TwitchBotsWorkSpace\
+build_property.ProjectDir = D:\Github\PoleTalquinaBot\PoleTalquinaBot\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
 build_property.CsWinRTUseWindowsUIXamlProjections = false
