@@ -23,14 +23,18 @@ public class CPHInline
     private DateTime mStreamStartTime;
     private bool mDataLoaded = false;
     private Dictionary<string, int> mPoleValues;
+    private Dictionary<string, int> mPole2Values;
+    private Dictionary<string, int> mPole3Values;
+    private bool mPoleTaken = false;
+    private string mPoleUserTaker = "";
     private bool mPole2Taken = false;
     private string mPole2UserTaker = "";
     private bool mPole3Taken = false;
     private string mPole3UserTaker = "";
     
     private List<Tuple<int, string>> mTopRank = new();
-    private List<Tuple<int, string>> mSubTopRank = new();
-    private List<Tuple<int, string>> mFailTopRank = new();
+    private List<Tuple<int, string>> mTop2Rank = new();
+    private List<Tuple<int, string>> mTop3Rank = new();
 
     public void Init()
     {
@@ -121,7 +125,7 @@ public class CPHInline
             {
                 result = mPole2UserTaker + " ya se llevo la subpole!";
             }
-            else if (user == mPole1UserTaker)
+            else if (user == mPoleUserTaker)
             {
                 result = user + " ya te llevaste un pole!";
             }
@@ -155,7 +159,7 @@ public class CPHInline
             {
                 result = mPole2UserTaker + " ya se llevo la fail!";
             }
-            else if (user == mPole1UserTaker || user == mPole2UserTaker )
+            else if (user == mPoleUserTaker || user == mPole2UserTaker )
             {
                 result = user + " ya te llevaste un pole!";
             }
@@ -181,11 +185,11 @@ public class CPHInline
         }
         if (command == "!subpoleranking")
         {
-            result = GiveTopRanking(mSubTopRank);
+            result = GiveTopRanking(mTop2Rank);
         }
         if (command == "!failranking")
         {
-            result = GiveTopRanking(mFailTopRank);
+            result = GiveTopRanking(mTop3Rank);
         }
 
 
@@ -220,12 +224,13 @@ public class CPHInline
         {
             case 1:
                 DoPoleUpdate(user, mPole2Values, mTop2Rank);
-                return;
+                break;
             case 2:
-            |   DoPoleUpdate(user, mPole3Values, mTop3Rank);
-                return;
+                DoPoleUpdate(user, mPole3Values, mTop3Rank);
+                break;
             default:
                 DoPoleUpdate(user, mPoleValues, mTopRank);
+                break;
         }
     }
 
