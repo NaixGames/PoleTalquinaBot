@@ -121,6 +121,10 @@ public class CPHInline
             {
                 result = mPole2UserTaker + " ya se llevo la subpole!";
             }
+            else if (user == mPole1UserTaker)
+            {
+                result = user + " ya te llevaste un pole!";
+            }
             else
             {
                 if (((DateTime.Now - mStreamStartTime).TotalSeconds) > Pole2Timeout)
@@ -150,6 +154,10 @@ public class CPHInline
             else if (mPole2Taken)
             {
                 result = mPole2UserTaker + " ya se llevo la fail!";
+            }
+            else if (user == mPole1UserTaker || user == mPole2UserTaker )
+            {
+                result = user + " ya te llevaste un pole!";
             }
             else
             {
