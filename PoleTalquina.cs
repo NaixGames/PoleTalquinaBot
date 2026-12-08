@@ -13,8 +13,8 @@ public class PoleTalquina : CPHInlineBase
 public class CPHInline
 #endif
 {
-    private const string mDataStorageFilePath = "D://StreamingThings//BotsData//PoleTalquinaStore.json";
-    private const string mRankingStorageFilePath = "D://StreamingThings//BotsData//PoleTalquinaRankingStore.json";
+    private const string mDataStorageFilePath = "C://users//Public//StreamData//PoleTalquinaStore.json";
+    private const string mRankingStorageFilePath = "C://users//Public//StreamData//PoleTalquinaRankingStore.json";
     Random rng = new Random();
     private int mMaxPoleTime = 7200; //7200 = 2 hours
     private int PoleTimeout = 0;
@@ -31,11 +31,9 @@ public class CPHInline
     private string mPole2UserTaker = "";
     private bool mPole3Taken = false;
     private string mPole3UserTaker = "";
-    
     private List<Tuple<int, string>> mTopRank = new();
     private List<Tuple<int, string>> mTop2Rank = new();
     private List<Tuple<int, string>> mTop3Rank = new();
-
     public void Init()
     {
         InitData();
@@ -159,7 +157,7 @@ public class CPHInline
             {
                 result = mPole2UserTaker + " ya se llevo la fail!";
             }
-            else if (user == mPoleUserTaker || user == mPole2UserTaker )
+            else if (user == mPoleUserTaker || user == mPole2UserTaker)
             {
                 result = user + " ya te llevaste un pole!";
             }
@@ -183,15 +181,16 @@ public class CPHInline
         {
             result = GiveTopRanking(mTopRank);
         }
+
         if (command == "!subpoleranking")
         {
             result = GiveTopRanking(mTop2Rank);
         }
+
         if (command == "!failranking")
         {
             result = GiveTopRanking(mTop3Rank);
         }
-
 
         if (command == "!resetpole")
         {
@@ -234,7 +233,6 @@ public class CPHInline
         }
     }
 
-
     private void DoPoleUpdate(string user, Dictionary<string, int> poleValues, List<Tuple<int, string>> rankDict)
     {
         if (poleValues.Keys.Contains(user))
@@ -250,19 +248,16 @@ public class CPHInline
         SaveData();
     }
 
-
     public void GenerateDefaultPole()
     {
         GeneratePole(0, mMaxPoleTime);
     }
-
 
     public void GeneratePole(int minTime, int maxTime)
     {
         PoleTimeout = rng.Next(minTime, maxTime);
         Pole2Timeout = rng.Next(PoleTimeout, maxTime);
         Pole3Timeout = rng.Next(Pole2Timeout, maxTime);
-
         mPoleTaken = false;
         mPoleUserTaker = "";
         mPole2Taken = false;
@@ -281,7 +276,7 @@ public class CPHInline
                 result += "\n";
             }
 
-            result = data.Item1 + " - " + data.Item2;
+            result += data.Item1 + " - " + data.Item2;
         }
 
         return result;
@@ -289,25 +284,26 @@ public class CPHInline
 
     private void InitData()
     {
+        CPH.LogInfo("Trying to get data");
         string text = File.ReadAllText(mDataStorageFilePath);
-        dynamic allPoleDict = JsonConvert.DeserializeObject(text);
+        var allPoleDict = JsonConvert.DeserializeObject<List<Dictionary<string, int>>>(text);
         mPoleValues = allPoleDict[0] as Dictionary<string, int>;
         mPole2Values = allPoleDict[1] as Dictionary<string, int>;
         mPole3Values = allPoleDict[2] as Dictionary<string, int>;
-
         text = File.ReadAllText(mRankingStorageFilePath);
-
-        dynamic allRanksDict = JsonConvert.DeserializeObject(text);
+        var allRanksDict = JsonConvert.DeserializeObject<List<List<Tuple<int, string>>>>(text);
         mTopRank = allRanksDict[0] as List<Tuple<int, string>>;
         if (mTopRank == null)
         {
             mTopRank = new List<Tuple<int, string>>();
         }
+
         mTop2Rank = allRanksDict[1] as List<Tuple<int, string>>;
         if (mTop2Rank == null)
         {
             mTop2Rank = new List<Tuple<int, string>>();
         }
+
         mTop3Rank = allRanksDict[2] as List<Tuple<int, string>>;
         if (mTop3Rank == null)
         {
@@ -357,11 +353,20 @@ public class CPHInline
 
     private void SaveData()
     {
-        var poleValuesList = new[] {mPoleValues, mPole2Values, mPole3Values};
+        var poleValuesList = new[]
+        {
+            mPoleValues,
+            mPole2Values,
+            mPole3Values
+        };
         string json = JsonConvert.SerializeObject(poleValuesList, Formatting.Indented);
         File.WriteAllText(mDataStorageFilePath, json);
-        
-        var rankValuesList = new[] { mTopRank, mTop2Rank, mTop3Rank};
+        var rankValuesList = new[]
+        {
+            mTopRank,
+            mTop2Rank,
+            mTop3Rank
+        };
         json = JsonConvert.SerializeObject(rankValuesList, Formatting.Indented);
         File.WriteAllText(mRankingStorageFilePath, json);
     }
