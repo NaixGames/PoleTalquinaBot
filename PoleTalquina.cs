@@ -182,12 +182,12 @@ public class CPHInline
             result = GiveTopRanking(mTopRank);
         }
 
-        if (command == "!subpoleranking")
+        if (command == "!subpoleranking" || command == "!pole2ranking")
         {
             result = GiveTopRanking(mTop2Rank);
         }
 
-        if (command == "!failranking")
+        if (command == "!failranking" || command == "!pole3ranking")
         {
             result = GiveTopRanking(mTop3Rank);
         }
