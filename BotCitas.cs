@@ -16,7 +16,7 @@ public class CPHInline
     private Dictionary<string, int> mListHash; //me gustaria usar hashmap pero esta cuestion no lo soporta :( 
 
     private Random rng = new Random();
-    private bool mDataLoaded = false:
+    private bool mDataLoaded = false;
 
     public void Init()
     {
