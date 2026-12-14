@@ -1,11 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Newtonsoft.Json;
-using System.Diagnostics;
 using System.IO;
 using System.Web;
-using System.Linq;
-using System.Dynamic;
 
 #if EXTERNAL_EDITOR
 public class Buddy : CPHInlineBase
@@ -16,7 +13,7 @@ public class CPHInline
     private const string mDataStorageFilePath = "C://users//Public//StreamData//BuddyStore.json";
    
     private Dictionary<string, int> mBuddyValues;
-    private Hashset<string> mBuddiesThisStream;
+    private Dictionary<string, int> mBuddiesThisStream; //Queria que esto fuera un HashSet pero no funciona :( 
     private bool mDataLoaded = false;
 
     public void Init()
@@ -78,7 +75,7 @@ public class CPHInline
         string result = "";
         if (command == "!buddy")
         {
-            if (mBuddiesThisStream.Contains(user))
+            if (mBuddiesThisStream.ContainsKey(user))
             {
                 result = user + " ya alimentaste a tu buddy este stream!";
             }
@@ -111,24 +108,37 @@ public class CPHInline
     {
         string text = File.ReadAllText(mDataStorageFilePath);
         mBuddyValues = JsonConvert.DeserializeObject<Dictionary<string, int>>(text);
-        mBuddiesThisStream = new Hashset<string>();
+        mBuddiesThisStream = new Dictionary<string, int>();
         mDataLoaded = true;
     }
 
     private string IncreaseBuddyValue(string user)
     {
-        mBuddiesThisStream.Add(user);
-        mBuddyValues[user] = mBuddyValues.get(user, 0) + 1;
+        mBuddiesThisStream[user] = 1;
+
+        if (mBuddyValues.ContainsKey(user))
+        {
+            mBuddyValues[user] = mBuddyValues[user] + 1;
+        }
+        else
+        {
+            mBuddyValues[user] = 1;
+        }
 
         SaveData();
 
-        return user + "haz alimentado a tu buddy! Lo haz alimentado " + mBuddyValues[user] + " veces.";
+        return user + " has alimentado a tu buddy! Lo has alimentado " + mBuddyValues[user] + " veces.";
     }
 
 
     private string GiveBuddyScoreText(string user)
     {
-        return "Tu buddy ha sido alimentado " + mBuddyValues.get(user, 0) + " veces.";
+        int buddyValue = 0;
+        if (mBuddyValues.ContainsKey(user))
+        {
+            buddyValue = mBuddyValues[user];
+        }
+        return "Tu buddy ha sido alimentado " + buddyValue + " veces.";
     }
 
     private void SaveData()
@@ -136,6 +146,4 @@ public class CPHInline
         string json = JsonConvert.SerializeObject(mBuddyValues, Formatting.Indented);
         File.WriteAllText(mDataStorageFilePath, json);
     }
-
-   
-} 
+}
