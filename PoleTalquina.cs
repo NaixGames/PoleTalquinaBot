@@ -153,9 +153,9 @@ public class CPHInline
             {
                 result = "Aun no se han se han llevado ni la subpole!";
             }
-            else if (mPole2Taken)
+            else if (mPole3Taken)
             {
-                result = mPole2UserTaker + " ya se llevo la fail!";
+                result = mPole3UserTaker + " ya se llevo la fail!";
             }
             else if (user == mPoleUserTaker || user == mPole2UserTaker)
             {
