@@ -133,7 +133,8 @@ public class CPHInline
 
     private string AddCita(string cita)
     {
-        mListCitas.Add(cita);
+        string shortDate = DateTime.Now.ToString("dd-MM-yyyy");
+        mListCitas.Add(cita + " - "  + shortDate);
         mListHash[cita] = 0;
         SaveData();
 
